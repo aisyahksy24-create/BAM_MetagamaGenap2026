@@ -134,18 +134,31 @@
         document.getElementById('customModal').style.display = 'flex';
     }
 
+    function showLoading() {
+        document.getElementById('modalTitle').innerText = "⏳ Mohon Tunggu";
+        document.getElementById('modalMessage').innerText = "Laporan sedang diproses. Jangan keluar atau menutup halaman ini sampai selesai...";
+        document.getElementById('modalButtons').innerHTML = ""; // Menghilangkan tombol agar user tidak klik apapun
+        document.getElementById('customModal').style.display = 'flex';
+    }
+
     function closeModal() { document.getElementById('customModal').style.display = 'none'; }
 
     function confirmSave() {
         if(!document.getElementById('tglMentoring').value) { showAlert("Error", "Isi tanggal mentoring dulu!", false); return; }
         
         document.getElementById('modalTitle').innerText = "Konfirmasi Simpan";
-        document.getElementById('modalMessage').innerText = "Pastikan data yang diisi sudah benar. Kirim laporan sekarang?";
-        document.getElementById('modalButtons').innerHTML = `<button class="btn-cancel" onclick="closeModal()">Batal</button><button class="btn-confirm" onclick="executeSave()">Kirim</button>`;
+        document.getElementById('modalMessage').innerText = "Pastikan data sudah benar. Kirim laporan sekarang?";
+        document.getElementById('modalButtons').innerHTML = `
+            <button class="btn-cancel" onclick="closeModal()">Batal</button>
+            <button class="btn-confirm" onclick="executeSave()">Kirim</button>`;
         document.getElementById('customModal').style.display = 'flex';
     }
 
-    function executeSave() { closeModal(); kirimData(); }
+    function executeSave() { 
+        closeModal(); // Tutup modal konfirmasi
+        setTimeout(showLoading, 100); // Munculkan modal loading
+        kirimData(); 
+    }
 
     function tambahMentee() {
         const div = document.createElement('div');
@@ -156,7 +169,7 @@
 
     async function kirimData() {
         const btn = document.getElementById('btnSimpan');
-        btn.innerText = "⌛ Proses Mengirim..."; btn.disabled = true;
+        btn.innerText = "⌛ Mengirim..."; btn.disabled = true;
 
         let menteeList = [];
         document.querySelectorAll('.mentee-input-group').forEach(el => {
@@ -183,7 +196,7 @@
                 mode: 'no-cors', 
                 body: JSON.stringify(payload) 
             });
-            // Pesan sukses sesuai permintaan
+            // Pesan sukses
             showAlert("Berhasil!", "Alhamdulillah, laporan Anda berhasil diterima.", true);
         } catch (e) {
             showAlert("Gagal", "Terjadi kesalahan: " + e.message, false);
